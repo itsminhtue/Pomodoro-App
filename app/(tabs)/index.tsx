@@ -5,50 +5,42 @@ import { ThemedView } from '@/components/themed-view';
 type SessionType = 'focus' | 'break';
 
 export default function PomodoroScreen() {
-  // State cho timer
-  const [timeLeft, setTimeLeft] = useState(25 * 60); // 25 phút mặc định
+  const [timeLeft, setTimeLeft] = useState(25 * 60); 
   const [isActive, setIsActive] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [sessionType, setSessionType] = useState<SessionType>('focus');
-  
-  // State cho tùy chỉnh thời gian
+
   const [focusDuration, setFocusDuration] = useState(25);
   const [breakDuration, setBreakDuration] = useState(5);
   const [tempFocusDuration, setTempFocusDuration] = useState('25');
   const [tempBreakDuration, setTempBreakDuration] = useState('5');
-  
-  // State cho đếm Pomodoro
+
   const [pomodoroCount, setPomodoroCount] = useState(0);
   
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Hàm định dạng thời gian mm:ss
   const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
 
-  // Hàm bắt đầu timer
   const startTimer = () => {
     setIsActive(true);
     setIsPaused(false);
   };
 
-  // Hàm tạm dừng timer
   const pauseTimer = () => {
     setIsActive(false);
     setIsPaused(true);
   };
 
-  // Hàm reset timer
   const resetTimer = () => {
     setIsActive(false);
     setIsPaused(false);
     setTimeLeft(sessionType === 'focus' ? focusDuration * 60 : breakDuration * 60);
   };
 
-  // Hàm chuyển phiên
   const switchSession = () => {
     if (sessionType === 'focus') {
       setPomodoroCount(prev => prev + 1);
@@ -58,12 +50,10 @@ export default function PomodoroScreen() {
       setSessionType('focus');
       setTimeLeft(focusDuration * 60);
     }
-    // Giữ timer tiếp tục chạy khi chuyển phiên
     setIsActive(true);
     setIsPaused(false);
   };
 
-  // Hàm áp dụng thời gian tùy chỉnh
   const applyCustomTimes = () => {
     const newFocusTime = parseInt(tempFocusDuration);
     const newBreakTime = parseInt(tempBreakDuration);
@@ -75,8 +65,7 @@ export default function PomodoroScreen() {
     
     setFocusDuration(newFocusTime);
     setBreakDuration(newBreakTime);
-    
-    // Reset timer với thời gian mới
+
     setIsActive(false);
     setIsPaused(false);
     setTimeLeft(sessionType === 'focus' ? newFocusTime * 60 : newBreakTime * 60);
@@ -84,13 +73,11 @@ export default function PomodoroScreen() {
     Alert.alert('Thành công', 'Đã áp dụng thời gian mới');
   };
 
-  // useEffect cho countdown
   useEffect(() => {
     if (isActive && timeLeft > 0) {
       intervalRef.current = setInterval(() => {
         setTimeLeft(prevTime => {
           if (prevTime <= 1) {
-            // Khi hết thời gian, chuyển phiên tự động
             setTimeout(() => switchSession(), 0);
             return 0;
           }
@@ -110,7 +97,6 @@ export default function PomodoroScreen() {
     };
   }, [isActive, timeLeft]);
 
-  // Màu sắc theo trạng thái
   const getSessionColor = () => {
     return sessionType === 'focus' ? '#E53E3E' : '#38A169';
   };
@@ -121,25 +107,22 @@ export default function PomodoroScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      {/* Header */}
+
       <View style={styles.header}>
         <Text style={styles.title}>Pomodoro Timer</Text>
         <Text style={styles.pomodoroCount}>Pomodoros: {pomodoroCount}</Text>
       </View>
 
-      {/* Session Status */}
       <View style={[styles.sessionContainer, { backgroundColor: getSessionColor() }]}>
         <Text style={styles.sessionLabel}>{getSessionLabel()}</Text>
       </View>
 
-      {/* Timer Display */}
       <View style={styles.timerContainer}>
         <Text style={[styles.timerText, { color: getSessionColor() }]}>
           {formatTime(timeLeft)}
         </Text>
       </View>
 
-      {/* Control Buttons */}
       <View style={styles.buttonContainer}>
         <TouchableOpacity 
           style={[styles.button, styles.startButton]} 
@@ -165,7 +148,6 @@ export default function PomodoroScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Custom Duration Settings */}
       <View style={styles.settingsContainer}>
         <Text style={styles.settingsTitle}>Tùy chỉnh thời gian (phút)</Text>
         
@@ -201,7 +183,6 @@ export default function PomodoroScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Current Settings Display */}
       <View style={styles.currentSettings}>
         <Text style={styles.currentSettingsText}>
           Current: Focus {focusDuration}min • Break {breakDuration}min
